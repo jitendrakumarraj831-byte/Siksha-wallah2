@@ -37,10 +37,20 @@ export function TestimonialsSection() {
   ];
 
   return (
-    <section className="py-20 md:py-32 bg-secondary/30">
+    <section className="py-20 md:py-32 bg-background relative overflow-hidden">
+      {/* Decorative elements */}
+      <div className="absolute inset-0 -z-10">
+        <div className="absolute -top-40 -right-40 w-80 h-80 bg-primary/5 rounded-full blur-3xl"></div>
+        <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-accent/5 rounded-full blur-3xl"></div>
+      </div>
+
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-16">
-          <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4 text-balance">
+        <div className="text-center mb-16 space-y-4">
+          <span className="inline-flex items-center gap-2 px-4 py-2 bg-primary/10 rounded-full border border-primary/20">
+            <span className="w-2 h-2 bg-primary rounded-full"></span>
+            <p className="text-sm font-semibold text-primary">Success Stories</p>
+          </span>
+          <h2 className="text-4xl md:text-5xl font-bold text-foreground text-balance">
             Student Testimonials
           </h2>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto text-balance">
@@ -48,29 +58,34 @@ export function TestimonialsSection() {
           </p>
         </div>
 
-        <div className="grid md:grid-cols-2 gap-8">
+        <div className="grid md:grid-cols-2 gap-6">
           {testimonials.map((testimonial) => (
             <div
               key={testimonial.id}
-              className="p-8 bg-white rounded-xl shadow-sm hover:shadow-md transition-shadow border border-border/50"
+              className="group relative overflow-hidden"
             >
-              <div className="flex gap-1 mb-4">
-                {Array.from({ length: testimonial.rating }).map((_, i) => (
-                  <Star key={i} className="w-4 h-4 fill-yellow-400 text-yellow-400" />
-                ))}
-              </div>
-
-              <p className="text-muted-foreground mb-6 leading-relaxed italic">
-                "{testimonial.text}"
-              </p>
-
-              <div className="flex items-center gap-4">
-                <div className="w-12 h-12 bg-primary rounded-full flex items-center justify-center text-white font-bold">
-                  {testimonial.image}
+              <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity rounded-xl"></div>
+              <div className="relative p-8 bg-card rounded-xl border border-border hover:border-primary/20 shadow-sm hover:shadow-xl transition-all duration-300 hover:translate-y-[-4px] space-y-5">
+                <div className="flex gap-1">
+                  {Array.from({ length: testimonial.rating }).map((_, i) => (
+                    <Star key={i} className="w-5 h-5 fill-yellow-400 text-yellow-400" />
+                  ))}
                 </div>
-                <div>
-                  <p className="font-semibold text-foreground">{testimonial.name}</p>
-                  <p className="text-xs text-muted-foreground">{testimonial.course}</p>
+
+                <p className="text-muted-foreground text-base leading-relaxed italic">
+                  &quot;{testimonial.text}&quot;
+                </p>
+
+                <div className="flex items-center gap-4 pt-2 border-t border-border">
+                  <div className="w-12 h-12 bg-gradient-to-br from-primary to-accent rounded-full flex items-center justify-center text-white font-bold text-sm group-hover:shadow-lg transition-shadow">
+                    {testimonial.image}
+                  </div>
+                  <div>
+                    <p className="font-bold text-foreground group-hover:text-primary transition-colors">
+                      {testimonial.name}
+                    </p>
+                    <p className="text-xs font-medium text-muted-foreground">{testimonial.course}</p>
+                  </div>
                 </div>
               </div>
             </div>

@@ -4,27 +4,27 @@
   --font-sans: 'Inter', 'system-ui', 'sans-serif';
   --font-mono: 'Menlo', 'Courier New', 'monospace';
 
-  --color-background: hsl(0 0% 100%);
-  --color-foreground: hsl(210 40% 3%);
-  --color-primary: hsl(210 100% 50%);
+  --color-background: hsl(210 50% 97%);
+  --color-foreground: hsl(210 20% 15%);
+  --color-primary: hsl(219 90% 54%);
   --color-primary-foreground: hsl(0 0% 100%);
-  --color-secondary: hsl(0 0% 96%);
-  --color-secondary-foreground: hsl(210 40% 3%);
-  --color-muted: hsl(210 40% 96%);
-  --color-muted-foreground: hsl(210 40% 40%);
-  --color-accent: hsl(210 100% 50%);
+  --color-secondary: hsl(0 0% 100%);
+  --color-secondary-foreground: hsl(210 20% 15%);
+  --color-muted: hsl(210 20% 88%);
+  --color-muted-foreground: hsl(210 15% 50%);
+  --color-accent: hsl(219 85% 60%);
   --color-accent-foreground: hsl(0 0% 100%);
-  --color-border: hsl(210 40% 96%);
-  --color-input: hsl(210 40% 96%);
-  --color-ring: hsl(210 100% 50%);
+  --color-border: hsl(210 30% 92%);
+  --color-input: hsl(0 0% 97%);
+  --color-ring: hsl(219 90% 54%);
   --color-card: hsl(0 0% 100%);
-  --color-card-foreground: hsl(210 40% 3%);
+  --color-card-foreground: hsl(210 20% 15%);
   --color-destructive: hsl(0 84% 60%);
   --color-destructive-foreground: hsl(0 0% 100%);
   --color-popover: hsl(0 0% 100%);
-  --color-popover-foreground: hsl(210 40% 3%);
+  --color-popover-foreground: hsl(210 20% 15%);
 
-  --radius: 0.5rem;
+  --radius: 0.875rem;
 }
 
 * {
