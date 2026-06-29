@@ -54,10 +54,14 @@ export function PopularCoursesSection() {
   ];
 
   return (
-    <section className="py-20 md:py-32 bg-white">
+    <section className="py-20 md:py-32 bg-background">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-16">
-          <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4 text-balance">
+        <div className="text-center mb-16 space-y-4">
+          <span className="inline-flex items-center gap-2 px-4 py-2 bg-primary/10 rounded-full border border-primary/20">
+            <span className="w-2 h-2 bg-primary rounded-full"></span>
+            <p className="text-sm font-semibold text-primary">Explore Programs</p>
+          </span>
+          <h2 className="text-4xl md:text-5xl font-bold text-foreground text-balance">
             Popular Courses
           </h2>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto text-balance">
@@ -70,37 +74,42 @@ export function PopularCoursesSection() {
             <Link
               key={course.id}
               href={`/courses/${course.slug}`}
-              className="group p-6 bg-white rounded-xl border border-border hover:border-primary shadow-sm hover:shadow-lg transition-all duration-300 hover:translate-y-[-4px]"
+              className="group relative overflow-hidden"
             >
-              <div className="flex items-start justify-between mb-4">
-                <div>
-                  <h3 className="text-xl font-bold text-foreground group-hover:text-primary transition-colors">
-                    {course.name}
-                  </h3>
+              <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity rounded-xl"></div>
+              <div className="relative p-7 bg-card rounded-xl border border-border hover:border-primary/30 shadow-sm hover:shadow-xl transition-all duration-300 hover:translate-y-[-4px] space-y-4">
+                <div className="flex items-start justify-between">
+                  <div className="space-y-1">
+                    <h3 className="text-xl font-bold text-foreground group-hover:text-primary transition-colors">
+                      {course.name}
+                    </h3>
+                    <div className="w-8 h-1 bg-gradient-to-r from-primary to-accent rounded-full opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                  </div>
+                  <ArrowRight className="w-5 h-5 text-primary opacity-0 group-hover:opacity-100 transition-all group-hover:translate-x-1 duration-300" />
                 </div>
-                <ArrowRight className="w-5 h-5 text-primary opacity-0 group-hover:opacity-100 transition-opacity" />
-              </div>
-              
-              <p className="text-sm text-muted-foreground mb-4">{course.description}</p>
+                
+                <p className="text-sm text-muted-foreground leading-relaxed">{course.description}</p>
 
-              <div className="flex items-center gap-4 pt-4 border-t border-border">
-                <div>
-                  <p className="text-xs text-muted-foreground">Duration</p>
-                  <p className="text-sm font-semibold text-foreground">{course.duration}</p>
-                </div>
-                <div>
-                  <p className="text-xs text-muted-foreground">Students</p>
-                  <p className="text-sm font-semibold text-foreground">{course.students}</p>
+                <div className="flex items-center gap-4 pt-2 border-t border-border">
+                  <div className="space-y-0.5 flex-1">
+                    <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Duration</p>
+                    <p className="text-sm font-bold text-foreground">{course.duration}</p>
+                  </div>
+                  <div className="w-px h-8 bg-border"></div>
+                  <div className="space-y-0.5 flex-1">
+                    <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Students</p>
+                    <p className="text-sm font-bold text-foreground">{course.students}</p>
+                  </div>
                 </div>
               </div>
             </Link>
           ))}
         </div>
 
-        <div className="text-center mt-12">
+        <div className="text-center mt-16">
           <Link
             href="/courses"
-            className="inline-flex items-center gap-2 px-8 py-3 bg-primary text-white font-semibold rounded-lg hover:bg-primary/90 transition-colors"
+            className="inline-flex items-center gap-2 px-8 py-4 bg-gradient-to-r from-primary to-accent text-white font-semibold rounded-xl hover:shadow-lg shadow-md transition-all duration-300 hover:scale-105"
           >
             View All Courses
             <ArrowRight className="w-5 h-5" />
