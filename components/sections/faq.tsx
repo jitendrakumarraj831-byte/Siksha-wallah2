@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
+import { CONTACT } from '@/lib/site';
 
 export function FAQSection() {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
@@ -79,7 +80,7 @@ export function FAQSection() {
             Our counselors are ready to help. Reach out to us anytime.
           </p>
           <a
-            href="tel:+919876543210"
+            href={`tel:${CONTACT.phones[0]}`}
             className="inline-block px-6 py-2 bg-primary text-white font-semibold rounded-lg hover:bg-primary/90 transition-colors"
           >
             Call Us Now

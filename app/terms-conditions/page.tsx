@@ -1,9 +1,13 @@
+import type { Metadata } from 'next';
 import { Header } from '@/components/header';
 import { Footer } from '@/components/footer';
+import { CONTACT, formatPhone } from '@/lib/site';
 
-export const metadata = {
+export const metadata: Metadata = {
   title: 'Terms & Conditions',
-  description: 'Terms and Conditions for using Siksha Wallah website and services.',
+  description:
+    'Terms and Conditions for using the Siksha Wallah website and our education counselling services.',
+  alternates: { canonical: '/terms-conditions' },
 };
 
 export default function TermsConditionsPage() {
@@ -125,8 +129,8 @@ export default function TermsConditionsPage() {
                 If you have any questions about these Terms & Conditions, please contact us:
               </p>
               <div className="bg-secondary/50 p-4 rounded-lg space-y-2">
-                <p className="text-foreground"><strong>Email:</strong> info@sikshawalah.com</p>
-                <p className="text-foreground"><strong>Phone:</strong> +91 98765 43210</p>
+                <p className="text-foreground"><strong>Email:</strong> {CONTACT.email}</p>
+                <p className="text-foreground"><strong>Phone:</strong> {formatPhone(CONTACT.phones[0])}</p>
                 <p className="text-foreground"><strong>Address:</strong> 123 Education Complex, New Delhi, India - 110001</p>
               </div>
             </section>

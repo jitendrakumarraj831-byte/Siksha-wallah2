@@ -1,270 +1,279 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { ArrowRight, BookOpen, CheckCircle2, Clock, GraduationCap, ListChecks } from 'lucide-react';
 import { Header } from '@/components/header';
 import { Footer } from '@/components/footer';
-import { ArrowRight, CheckCircle2, Users, Clock, TrendingUp } from 'lucide-react';
-import Link from 'next/link';
-
-const courseDetails: Record<string, any> = {
-  'bed': {
-    name: 'Bachelor of Education (B.Ed)',
-    duration: '2 Years',
-    qualification: '12th pass with any stream',
-    placement: '95%',
-    avgSalary: '₹3.5 - 5 LPA',
-    description: 'A comprehensive program designed to prepare dedicated educators for primary and secondary schools.',
-    highlights: [
-      'Theoretical knowledge of educational psychology',
-      'Practical teaching experience',
-      'Curriculum design expertise',
-      'Government and private school placements',
-      'Higher education opportunities',
-      'Teacher certification programs',
-    ],
-    colleges: ['Delhi University', 'Jamia Millia Islamia', 'Delhi College of Education'],
-    eligibility: 'Minimum 50% marks in 12th (45% for SC/ST)',
-    admissionProcess: 'Merit-based or entrance exam',
-    career: 'School Teacher, Educational Counselor, Curriculum Designer, Educational Administrator',
-  },
-  'bsc-nursing': {
-    name: 'Bachelor of Science in Nursing',
-    duration: '4 Years',
-    qualification: '12th pass with Science (Physics, Chemistry, Biology)',
-    placement: '98%',
-    avgSalary: '₹4 - 6 LPA',
-    description: 'Advanced nursing program with clinical training and international healthcare standards.',
-    highlights: [
-      'NURS standard curriculum',
-      'Hospital training experience',
-      'Patient care skills',
-      'Critical care nursing',
-      'Community health awareness',
-      'International nursing opportunities',
-    ],
-    colleges: ['AIIMS Delhi', 'Maulana Azad Medical College', 'KGMU Lucknow'],
-    eligibility: 'Minimum 60% marks in 12th with Science',
-    admissionProcess: 'AIPNST entrance exam / NEET',
-    career: 'Hospital Nurse, ICU Specialist, Community Health Worker, Nursing Educator, Abroad Opportunities',
-  },
-  'mba': {
-    name: 'Master of Business Administration',
-    duration: '2 Years',
-    qualification: 'Bachelor\'s degree in any stream',
-    placement: '92%',
-    avgSalary: '₹8 - 15 LPA',
-    description: 'Advanced management education with focus on business strategy, finance, and leadership.',
-    highlights: [
-      'Business management fundamentals',
-      'Marketing and sales strategies',
-      'Financial analysis and planning',
-      'Strategic management',
-      'Leadership development',
-      'Corporate internships',
-    ],
-    colleges: ['Delhi University', 'IIM Partner Institutions', 'IIFM'],
-    eligibility: 'Any bachelor\'s degree with 50% marks',
-    admissionProcess: 'CAT / MAT / XAT entrance exam or merit-based',
-    career: 'Business Manager, Marketing Executive, Financial Analyst, Corporate Executive, Consultant',
-  },
-  'bca': {
-    name: 'Bachelor of Computer Applications',
-    duration: '3 Years',
-    qualification: '12th pass with Mathematics',
-    placement: '96%',
-    avgSalary: '₹4.5 - 7 LPA',
-    description: 'Technology-focused program combining computer science theory with practical programming skills.',
-    highlights: [
-      'Programming languages mastery',
-      'Web development',
-      'Database management',
-      'Software development lifecycle',
-      'IT industry exposure',
-      'Internship opportunities',
-    ],
-    colleges: ['Delhi University', 'IP University', 'Guru Gobind Singh IP University'],
-    eligibility: 'Minimum 45% marks in 12th',
-    admissionProcess: 'Merit-based or entrance exam',
-    career: 'Software Developer, Web Developer, IT Consultant, System Administrator, Data Analyst',
-  },
-};
+import { JsonLd } from '@/components/json-ld';
+import { courses, getCourse } from '@/lib/courses';
+import { SITE_NAME, absoluteUrl } from '@/lib/site';
 
 interface PageProps {
   params: Promise<{ slug: string }>;
 }
 
-export async function generateMetadata({ params }: PageProps) {
+/** Pre-renders every course page so Google is served static HTML on first crawl. */
+export function generateStaticParams() {
+  return courses.map((course) => ({ slug: course.slug }));
+}
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
-  const course = courseDetails[slug];
-  
+  const course = getCourse(slug);
+
+  if (!course) {
+    return { title: 'Course Not Found', robots: { index: false, follow: true } };
+  }
+
+  const title = `${course.shortName} Course - Eligibility, Duration & Admission`;
+
   return {
-    title: `${course?.name || 'Course'} - Siksha Wallah`,
-    description: course?.description || 'Explore our courses with expert guidance.',
+    title,
+    description: course.description,
+    alternates: { canonical: `/courses/${course.slug}` },
+    openGraph: {
+      title: `${title} | ${SITE_NAME}`,
+      description: course.description,
+      url: absoluteUrl(`/courses/${course.slug}`),
+      type: 'article',
+    },
   };
 }
 
 export default async function CourseDetailsPage({ params }: PageProps) {
   const { slug } = await params;
-  const course = courseDetails[slug];
+  const course = getCourse(slug);
 
+  // Returning a real 404 (instead of a 200 "not found" page) keeps unknown
+  // slugs out of the index as soft 404s.
   if (!course) {
-    return (
-      <>
-        <Header />
-        <main className="min-h-screen pt-32 pb-20">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <h1 className="text-2xl font-bold text-foreground mb-4">Course not found</h1>
-            <Link href="/courses" className="text-primary hover:underline">
-              Back to Courses
-            </Link>
-          </div>
-        </main>
-        <Footer />
-      </>
-    );
+    notFound();
   }
+
+  const courseUrl = absoluteUrl(`/courses/${course.slug}`);
+
+  const courseSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'Course',
+    name: course.name,
+    description: course.description,
+    url: courseUrl,
+    educationalLevel: course.level,
+    provider: {
+      '@type': 'EducationalOrganization',
+      name: SITE_NAME,
+      url: absoluteUrl('/'),
+    },
+    hasCourseInstance: {
+      '@type': 'CourseInstance',
+      courseMode: 'onsite',
+      courseWorkload: course.duration,
+    },
+    coursePrerequisites: course.eligibility,
+    occupationalCategory: course.career,
+  };
+
+  const breadcrumbSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: absoluteUrl('/') },
+      { '@type': 'ListItem', position: 2, name: 'Courses', item: absoluteUrl('/courses') },
+      { '@type': 'ListItem', position: 3, name: course.shortName, item: courseUrl },
+    ],
+  };
+
+  const faqSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: course.faqs.map((faq) => ({
+      '@type': 'Question',
+      name: faq.question,
+      acceptedAnswer: { '@type': 'Answer', text: faq.answer },
+    })),
+  };
+
+  const stats = [
+    { icon: Clock, label: 'Duration', value: course.duration },
+    { icon: GraduationCap, label: 'Course Level', value: course.level },
+    { icon: ListChecks, label: 'Eligibility', value: course.eligibility },
+    { icon: BookOpen, label: 'Admission', value: course.admissionProcess },
+  ];
 
   return (
     <>
+      <JsonLd data={courseSchema} />
+      <JsonLd data={breadcrumbSchema} />
+      <JsonLd data={faqSchema} />
       <Header />
       <main className="min-h-screen pt-32 pb-20 md:pt-40 md:pb-32">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          {/* Breadcrumb */}
+          <nav aria-label="Breadcrumb" className="mb-6 text-sm text-muted-foreground">
+            <ol className="flex flex-wrap items-center gap-2">
+              <li>
+                <Link href="/" className="hover:text-primary transition-colors">
+                  Home
+                </Link>
+              </li>
+              <li aria-hidden="true">/</li>
+              <li>
+                <Link href="/courses" className="hover:text-primary transition-colors">
+                  Courses
+                </Link>
+              </li>
+              <li aria-hidden="true">/</li>
+              <li className="text-foreground font-medium">{course.shortName}</li>
+            </ol>
+          </nav>
+
           {/* Header */}
           <div className="mb-12">
-            <Link href="/courses" className="text-primary hover:text-primary/80 font-semibold mb-4 inline-flex items-center gap-2">
-              ← Back to Courses
-            </Link>
+            <p className="text-sm font-semibold text-primary mb-2">{course.category}</p>
             <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-4">{course.name}</h1>
-            <p className="text-lg text-muted-foreground max-w-2xl">{course.description}</p>
+            <p className="text-lg text-muted-foreground max-w-3xl">{course.description}</p>
           </div>
 
-          {/* Key Stats */}
-          <div className="grid md:grid-cols-4 gap-6 mb-16">
-            <div className="p-6 bg-gradient-to-br from-primary/10 to-transparent rounded-xl border border-primary/20">
-              <div className="flex items-center gap-3 mb-2">
-                <Clock className="w-5 h-5 text-primary" />
-                <p className="text-sm text-muted-foreground">Duration</p>
+          {/* Key Facts */}
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-16">
+            {stats.map((stat) => (
+              <div
+                key={stat.label}
+                className="p-6 bg-gradient-to-br from-primary/10 to-transparent rounded-xl border border-primary/20"
+              >
+                <stat.icon className="w-6 h-6 text-primary mb-3" />
+                <p className="text-sm font-semibold text-muted-foreground mb-1">{stat.label}</p>
+                <p className="text-base font-medium text-foreground">{stat.value}</p>
               </div>
-              <p className="text-2xl font-bold text-foreground">{course.duration}</p>
-            </div>
-
-            <div className="p-6 bg-gradient-to-br from-primary/10 to-transparent rounded-xl border border-primary/20">
-              <div className="flex items-center gap-3 mb-2">
-                <TrendingUp className="w-5 h-5 text-primary" />
-                <p className="text-sm text-muted-foreground">Placement</p>
-              </div>
-              <p className="text-2xl font-bold text-foreground">{course.placement}</p>
-            </div>
-
-            <div className="p-6 bg-gradient-to-br from-primary/10 to-transparent rounded-xl border border-primary/20">
-              <div className="flex items-center gap-3 mb-2">
-                <Users className="w-5 h-5 text-primary" />
-                <p className="text-sm text-muted-foreground">Avg Salary</p>
-              </div>
-              <p className="text-2xl font-bold text-foreground">{course.avgSalary}</p>
-            </div>
-
-            <div className="p-6 bg-gradient-to-br from-primary/10 to-transparent rounded-xl border border-primary/20">
-              <div className="flex items-center gap-3 mb-2">
-                <CheckCircle2 className="w-5 h-5 text-primary" />
-                <p className="text-sm text-muted-foreground">Qualification</p>
-              </div>
-              <p className="text-sm font-bold text-foreground">{course.qualification}</p>
-            </div>
+            ))}
           </div>
 
-          <div className="grid lg:grid-cols-3 gap-8">
-            {/* Main Content */}
-            <div className="lg:col-span-2 space-y-8">
+          <div className="grid lg:grid-cols-3 gap-12">
+            <div className="lg:col-span-2 space-y-12">
+              {/* Overview */}
+              <section>
+                <h2 className="text-2xl font-bold text-foreground mb-4">
+                  About the {course.shortName} course
+                </h2>
+                <div className="space-y-4">
+                  {course.overview.map((paragraph, index) => (
+                    <p key={index} className="text-muted-foreground leading-relaxed">
+                      {paragraph}
+                    </p>
+                  ))}
+                </div>
+              </section>
+
               {/* Highlights */}
-              <div className="p-8 bg-white rounded-xl border border-border/50">
-                <h2 className="text-2xl font-bold text-foreground mb-6">Course Highlights</h2>
-                <ul className="space-y-4">
-                  {course.highlights.map((highlight: string, index: number) => (
-                    <li key={index} className="flex items-center gap-3">
-                      <CheckCircle2 className="w-5 h-5 text-primary flex-shrink-0" />
-                      <span className="text-foreground">{highlight}</span>
+              <section>
+                <h2 className="text-2xl font-bold text-foreground mb-4">Course highlights</h2>
+                <ul className="space-y-3">
+                  {course.highlights.map((highlight) => (
+                    <li key={highlight} className="flex gap-3 text-muted-foreground">
+                      <CheckCircle2 className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
+                      <span>{highlight}</span>
                     </li>
                   ))}
                 </ul>
-              </div>
+              </section>
 
-              {/* Eligibility */}
-              <div className="p-8 bg-white rounded-xl border border-border/50">
-                <h2 className="text-2xl font-bold text-foreground mb-6">Eligibility Criteria</h2>
-                <p className="text-foreground leading-relaxed">{course.eligibility}</p>
-              </div>
-
-              {/* Admission Process */}
-              <div className="p-8 bg-white rounded-xl border border-border/50">
-                <h2 className="text-2xl font-bold text-foreground mb-6">Admission Process</h2>
-                <p className="text-foreground leading-relaxed">{course.admissionProcess}</p>
-              </div>
-
-              {/* Career Paths */}
-              <div className="p-8 bg-white rounded-xl border border-border/50">
-                <h2 className="text-2xl font-bold text-foreground mb-6">Career Opportunities</h2>
-                <p className="text-foreground leading-relaxed">{course.career}</p>
-              </div>
-
-              {/* Partner Colleges */}
-              <div className="p-8 bg-white rounded-xl border border-border/50">
-                <h2 className="text-2xl font-bold text-foreground mb-6">Partner Colleges</h2>
-                <div className="space-y-3">
-                  {course.colleges.map((college: string, index: number) => (
-                    <div key={index} className="flex items-center gap-3 p-3 bg-secondary/50 rounded-lg">
-                      <CheckCircle2 className="w-5 h-5 text-primary flex-shrink-0" />
-                      <span className="font-semibold text-foreground">{college}</span>
+              {/* Subjects */}
+              <section>
+                <h2 className="text-2xl font-bold text-foreground mb-4">What you will study</h2>
+                <div className="grid sm:grid-cols-2 gap-3">
+                  {course.subjects.map((subject) => (
+                    <div
+                      key={subject}
+                      className="p-4 bg-secondary/40 rounded-lg border border-border text-sm text-foreground"
+                    >
+                      {subject}
                     </div>
                   ))}
                 </div>
-              </div>
+              </section>
+
+              {/* Career */}
+              <section>
+                <h2 className="text-2xl font-bold text-foreground mb-4">
+                  Career options after {course.shortName}
+                </h2>
+                <ul className="space-y-3">
+                  {course.career.map((option) => (
+                    <li key={option} className="flex gap-3 text-muted-foreground">
+                      <ArrowRight className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
+                      <span>{option}</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+
+              {/* FAQs */}
+              <section>
+                <h2 className="text-2xl font-bold text-foreground mb-4">
+                  {course.shortName} frequently asked questions
+                </h2>
+                <div className="space-y-4">
+                  {course.faqs.map((faq) => (
+                    <div key={faq.question} className="p-6 bg-white rounded-xl border border-border">
+                      <h3 className="font-bold text-foreground mb-2">{faq.question}</h3>
+                      <p className="text-muted-foreground">{faq.answer}</p>
+                    </div>
+                  ))}
+                </div>
+              </section>
             </div>
 
-            {/* Sidebar CTA */}
-            <div className="lg:col-span-1">
-              <div className="sticky top-32 space-y-4">
-                <div className="p-6 bg-gradient-to-br from-primary to-primary/80 rounded-xl text-white">
-                  <h3 className="text-xl font-bold mb-3">Interested in this course?</h3>
-                  <p className="text-sm mb-4 opacity-90">
-                    Get personalized guidance from our expert counselors.
-                  </p>
-                  <Link
-                    href="/contact"
-                    className="block text-center px-6 py-3 bg-white text-primary font-semibold rounded-lg hover:bg-gray-50 transition-colors"
-                  >
-                    Get Free Consultation
-                  </Link>
-                </div>
-
-                {/* Contact Card */}
-                <div className="p-6 bg-white rounded-xl border border-border space-y-4">
-                  <h4 className="font-semibold text-foreground">Need Help?</h4>
-                  <a
-                    href="tel:+919876543210"
-                    className="flex items-center gap-3 p-3 bg-secondary rounded-lg hover:bg-secondary/80 transition-colors group"
-                  >
-                    <div className="w-10 h-10 bg-primary/10 rounded-lg flex items-center justify-center group-hover:bg-primary/20 transition-colors">
-                      <span className="text-primary font-bold">📞</span>
-                    </div>
-                    <div>
-                      <p className="text-xs text-muted-foreground">Call Us</p>
-                      <p className="font-semibold text-foreground">+91 98765 43210</p>
-                    </div>
-                  </a>
-
-                  <a
-                    href="https://wa.me/919876543210"
-                    className="flex items-center gap-3 p-3 bg-green-50 rounded-lg hover:bg-green-100 transition-colors group"
-                  >
-                    <div className="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center group-hover:bg-green-200 transition-colors">
-                      <span className="text-green-600 font-bold">💬</span>
-                    </div>
-                    <div>
-                      <p className="text-xs text-muted-foreground">WhatsApp</p>
-                      <p className="font-semibold text-foreground">Message Us</p>
-                    </div>
-                  </a>
-                </div>
+            {/* Sidebar */}
+            <aside className="space-y-6">
+              <div className="p-6 bg-gradient-to-br from-primary/10 to-primary/5 rounded-xl border border-primary/20">
+                <h2 className="text-xl font-bold text-foreground mb-2">
+                  Apply for {course.shortName}
+                </h2>
+                <p className="text-sm text-muted-foreground mb-6">
+                  Send us your details and a counsellor will call you with a shortlist of colleges
+                  and the current admission schedule.
+                </p>
+                <Link
+                  href="/apply"
+                  className="block text-center px-6 py-3 bg-primary text-white font-semibold rounded-lg hover:bg-primary/90 transition-colors mb-3"
+                >
+                  Start Application
+                </Link>
+                <Link
+                  href="/contact"
+                  className="block text-center px-6 py-3 bg-white border border-border font-semibold rounded-lg hover:border-primary hover:text-primary transition-colors"
+                >
+                  Talk to a Counsellor
+                </Link>
               </div>
-            </div>
+
+              <div className="p-6 bg-white rounded-xl border border-border">
+                <h2 className="text-lg font-bold text-foreground mb-4">Related courses</h2>
+                <ul className="space-y-3">
+                  {courses
+                    .filter((item) => item.category === course.category && item.slug !== course.slug)
+                    .slice(0, 5)
+                    .map((item) => (
+                      <li key={item.slug}>
+                        <Link
+                          href={`/courses/${item.slug}`}
+                          className="text-sm text-muted-foreground hover:text-primary transition-colors"
+                        >
+                          {item.shortName} - {item.duration}
+                        </Link>
+                      </li>
+                    ))}
+                  <li>
+                    <Link
+                      href="/courses"
+                      className="text-sm font-semibold text-primary hover:underline"
+                    >
+                      View all courses
+                    </Link>
+                  </li>
+                </ul>
+              </div>
+            </aside>
           </div>
         </div>
       </main>
