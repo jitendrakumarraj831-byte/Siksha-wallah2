@@ -1,11 +1,14 @@
+import type { Metadata } from 'next';
 import { Header } from '@/components/header';
 import { Footer } from '@/components/footer';
 import { CheckCircle2, Award, Users, TrendingUp } from 'lucide-react';
 import Link from 'next/link';
 
-export const metadata = {
+export const metadata: Metadata = {
   title: 'About Us',
-  description: 'Learn about Siksha Wallah, our mission, vision, and our commitment to education consultancy.',
+  description:
+    'Learn about Siksha Wallah, our mission and vision, and how our counsellors guide students through course selection and college admission.',
+  alternates: { canonical: '/about' },
 };
 
 export default function AboutPage() {

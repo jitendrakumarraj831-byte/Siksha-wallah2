@@ -1,33 +1,10 @@
 import Link from 'next/link';
 import { Calendar, ArrowRight } from 'lucide-react';
+import { blogPosts } from '@/lib/blog';
 
 export function BlogSection() {
-  const blogs = [
-    {
-      id: 1,
-      title: 'How to Choose the Right Course for Your Future',
-      excerpt: 'Explore the key factors to consider when selecting an academic or professional course that aligns with your career goals.',
-      date: '2024-06-20',
-      category: 'Career Guidance',
-      slug: 'choose-right-course',
-    },
-    {
-      id: 2,
-      title: 'Top Tips for Cracking Nursing Entrance Exams',
-      excerpt: 'Learn effective strategies and study techniques to excel in nursing entrance exams and secure admission in top colleges.',
-      date: '2024-06-18',
-      category: 'Exam Tips',
-      slug: 'nursing-entrance-tips',
-    },
-    {
-      id: 3,
-      title: 'Understanding B.Ed Admission Process in 2024',
-      excerpt: 'A comprehensive guide to the B.Ed admission process, eligibility criteria, and important dates you need to know.',
-      date: '2024-06-15',
-      category: 'Admission Guide',
-      slug: 'bed-admission-guide',
-    },
-  ];
+  // Latest three articles from the shared post list.
+  const blogs = blogPosts.slice(0, 3);
 
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
@@ -49,7 +26,7 @@ export function BlogSection() {
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
           {blogs.map((blog) => (
             <article
-              key={blog.id}
+              key={blog.slug}
               className="bg-white rounded-xl shadow-sm hover:shadow-md transition-shadow overflow-hidden border border-border/50 group"
             >
               <div className="aspect-video bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center">

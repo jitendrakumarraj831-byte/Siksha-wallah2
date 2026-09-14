@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Phone, Mail } from 'lucide-react';
+import { CONTACT, formatPhone } from '@/lib/site';
 
 export function CTASection() {
   return (
@@ -9,18 +10,18 @@ export function CTASection() {
           Ready to Transform Your Future?
         </h2>
         <p className="text-lg text-white/80 mb-8 text-balance">
-          Join 500+ successful students who have achieved their educational goals with Siksha Wallah. Get your free personalized consultation today!
+          Tell us the course you are aiming for and our counsellors will shortlist recognised colleges for you. Counselling is completely free.
         </p>
 
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
           <Link
-            href="/contact"
+            href="/apply"
             className="inline-flex items-center justify-center gap-2 px-8 py-3 bg-white text-primary font-semibold rounded-lg hover:bg-gray-50 transition-colors shadow-lg"
           >
-            Start Your Journey
+            Apply for Admission
           </Link>
           <a
-            href="tel:+919876543210"
+            href={`tel:${CONTACT.phones[0]}`}
             className="inline-flex items-center justify-center gap-2 px-8 py-3 border-2 border-white text-white font-semibold rounded-lg hover:bg-white/10 transition-colors"
           >
             <Phone className="w-5 h-5" />
@@ -36,8 +37,11 @@ export function CTASection() {
             </div>
             <div className="text-left">
               <p className="text-xs text-white/70">Email Us</p>
-              <a href="mailto:info@sikshawalah.com" className="text-white font-semibold hover:underline">
-                info@sikshawalah.com
+              <a
+                href={`mailto:${CONTACT.email}`}
+                className="text-white font-semibold hover:underline"
+              >
+                {CONTACT.email}
               </a>
             </div>
           </div>
@@ -48,8 +52,13 @@ export function CTASection() {
             </div>
             <div className="text-left">
               <p className="text-xs text-white/70">WhatsApp</p>
-              <a href="https://wa.me/919876543210" className="text-white font-semibold hover:underline">
-                +91 98765 43210
+              <a
+                href={`https://wa.me/${CONTACT.phones[0].replace(/\D/g, '')}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-white font-semibold hover:underline"
+              >
+                {formatPhone(CONTACT.phones[0])}
               </a>
             </div>
           </div>

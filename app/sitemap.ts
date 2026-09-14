@@ -1,103 +1,46 @@
 import { MetadataRoute } from 'next';
+import { blogPosts } from '@/lib/blog';
+import { courses } from '@/lib/courses';
+import { absoluteUrl } from '@/lib/site';
 
+/**
+ * Every URL here must resolve to a real, indexable page. Listing URLs that do
+ * not exist makes Google spend crawl budget on soft 404s and is one of the
+ * reasons real pages end up "Discovered - currently not indexed".
+ */
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = 'https://sikshawalah.com';
+  const now = new Date();
 
-  const pages = [
-    {
-      url: `${baseUrl}`,
-      lastModified: new Date(),
-      changeFrequency: 'daily' as const,
-      priority: 1,
-    },
-    {
-      url: `${baseUrl}/about`,
-      lastModified: new Date(),
-      changeFrequency: 'weekly' as const,
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/courses`,
-      lastModified: new Date(),
-      changeFrequency: 'weekly' as const,
-      priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/gallery`,
-      lastModified: new Date(),
-      changeFrequency: 'weekly' as const,
-      priority: 0.7,
-    },
-    {
-      url: `${baseUrl}/blog`,
-      lastModified: new Date(),
-      changeFrequency: 'weekly' as const,
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/contact`,
-      lastModified: new Date(),
-      changeFrequency: 'weekly' as const,
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/privacy-policy`,
-      lastModified: new Date(),
-      changeFrequency: 'yearly' as const,
-      priority: 0.5,
-    },
-    {
-      url: `${baseUrl}/terms-conditions`,
-      lastModified: new Date(),
-      changeFrequency: 'yearly' as const,
-      priority: 0.5,
-    },
-  ];
-
-  const courses = [
-    'bed',
-    'deled',
-    'anm',
-    'gnm',
-    'bsc-nursing',
-    'd-pharmacy',
-    'b-pharmacy',
-    'bca',
-    'mca',
-    'mba',
-    'bba',
-    'ba',
-    'b-com',
-    'b-sc',
-    'ma',
-    'm-com',
-    'iti',
-    'polytechnic',
-    'llb',
-  ];
-
-  const coursePages = courses.map((course) => ({
-    url: `${baseUrl}/courses/${course}`,
-    lastModified: new Date(),
-    changeFrequency: 'weekly' as const,
-    priority: 0.7,
+  const staticPages: MetadataRoute.Sitemap = [
+    { path: '/', changeFrequency: 'weekly' as const, priority: 1 },
+    { path: '/courses', changeFrequency: 'weekly' as const, priority: 0.9 },
+    { path: '/apply', changeFrequency: 'monthly' as const, priority: 0.9 },
+    { path: '/about', changeFrequency: 'monthly' as const, priority: 0.8 },
+    { path: '/contact', changeFrequency: 'monthly' as const, priority: 0.8 },
+    { path: '/blog', changeFrequency: 'weekly' as const, priority: 0.7 },
+    { path: '/gallery', changeFrequency: 'monthly' as const, priority: 0.6 },
+    { path: '/privacy-policy', changeFrequency: 'yearly' as const, priority: 0.3 },
+    { path: '/terms-conditions', changeFrequency: 'yearly' as const, priority: 0.3 },
+  ].map(({ path, changeFrequency, priority }) => ({
+    url: absoluteUrl(path),
+    lastModified: now,
+    changeFrequency,
+    priority,
   }));
 
-  const blogs = [
-    'choose-right-course',
-    'nursing-entrance-tips',
-    'bed-admission-guide',
-    'mba-career-prospects',
-    'bca-study-strategies',
-    'scholarship-opportunities',
-  ];
+  const coursePages: MetadataRoute.Sitemap = courses.map((course) => ({
+    url: absoluteUrl(`/courses/${course.slug}`),
+    lastModified: now,
+    changeFrequency: 'monthly',
+    priority: 0.8,
+  }));
 
-  const blogPages = blogs.map((blog) => ({
-    url: `${baseUrl}/blog/${blog}`,
-    lastModified: new Date(),
-    changeFrequency: 'monthly' as const,
+  const blogPages: MetadataRoute.Sitemap = blogPosts.map((post) => ({
+    url: absoluteUrl(`/blog/${post.slug}`),
+    lastModified: new Date(post.date),
+    changeFrequency: 'monthly',
     priority: 0.6,
   }));
 
-  return [...pages, ...coursePages, ...blogPages];
+  return [...staticPages, ...coursePages, ...blogPages];
 }

@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from 'next';
 import { Inter } from 'next/font/google';
 import './globals.css';
+import { JsonLd } from '@/components/json-ld';
+import { CONTACT, SITE_DESCRIPTION, SITE_NAME, SITE_URL, absoluteUrl } from '@/lib/site';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-sans' });
 
@@ -13,26 +15,28 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://sikshawalah.com'),
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: 'Siksha Wallah - Premium Education Consultancy',
-    template: '%s | Siksha Wallah',
+    default: `${SITE_NAME} - Education Consultancy & Admission Guidance`,
+    template: `%s | ${SITE_NAME}`,
   },
-  description: 'Expert education consultancy providing guidance for B.Ed, D.El.Ed, Nursing, Pharmacy, Engineering, and professional courses.',
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
   keywords: [
     'education consultancy',
-    'course guidance',
-    'admission help',
-    'B.Ed',
-    'D.El.Ed',
-    'Nursing',
-    'Pharmacy',
-    'Engineering',
-    'Professional courses',
+    'admission guidance',
+    'college admission help',
+    'B.Ed admission',
+    'D.El.Ed admission',
+    'nursing admission',
+    'GNM ANM admission',
+    'pharmacy admission',
+    'paramedical courses',
+    'career counselling',
   ],
-  authors: [{ name: 'Siksha Wallah' }],
-  creator: 'Siksha Wallah',
-  publisher: 'Siksha Wallah',
+  authors: [{ name: SITE_NAME }],
+  creator: SITE_NAME,
+  publisher: SITE_NAME,
   formatDetection: {
     email: true,
     telephone: true,
@@ -41,24 +45,23 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     locale: 'en_IN',
-    url: 'https://sikshawalah.com',
-    siteName: 'Siksha Wallah',
-    title: 'Siksha Wallah - Premium Education Consultancy',
-    description: 'Expert education consultancy providing guidance for various professional and academic courses.',
+    url: SITE_URL,
+    siteName: SITE_NAME,
+    title: `${SITE_NAME} - Education Consultancy & Admission Guidance`,
+    description: SITE_DESCRIPTION,
     images: [
       {
         url: '/og-image.png',
         width: 1200,
         height: 630,
-        alt: 'Siksha Wallah',
+        alt: SITE_NAME,
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Siksha Wallah - Premium Education Consultancy',
-    description: 'Expert education consultancy providing guidance for various professional and academic courses.',
-    creator: '@sikshawalah',
+    title: `${SITE_NAME} - Education Consultancy & Admission Guidance`,
+    description: SITE_DESCRIPTION,
   },
   robots: {
     index: true,
@@ -71,9 +74,38 @@ export const metadata: Metadata = {
       'max-snippet': -1,
     },
   },
-  alternates: {
-    canonical: 'https://sikshawalah.com',
-  },
+  // NOTE: no site-wide `alternates.canonical` here on purpose. A canonical set
+  // on the root layout is inherited by every route, which points all pages at
+  // the home page and stops them being indexed. Each page sets its own.
+};
+
+const organisationSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'EducationalOrganization',
+  '@id': absoluteUrl('/#organization'),
+  name: SITE_NAME,
+  url: SITE_URL,
+  description: SITE_DESCRIPTION,
+  email: CONTACT.email,
+  telephone: CONTACT.phones,
+  areaServed: 'IN',
+  contactPoint: CONTACT.phones.map((phone) => ({
+    '@type': 'ContactPoint',
+    telephone: phone,
+    contactType: 'admissions',
+    availableLanguage: ['en', 'hi'],
+  })),
+};
+
+const websiteSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  '@id': absoluteUrl('/#website'),
+  url: SITE_URL,
+  name: SITE_NAME,
+  description: SITE_DESCRIPTION,
+  inLanguage: 'en-IN',
+  publisher: { '@id': absoluteUrl('/#organization') },
 };
 
 export default function RootLayout({
@@ -82,13 +114,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={inter.variable}>
+    <html lang="en-IN" className={inter.variable}>
       <head>
         <link rel="icon" href="/favicon.ico" sizes="any" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-        <meta name="theme-color" content="#0066FF" />
       </head>
       <body className="bg-background text-foreground">
+        <JsonLd data={organisationSchema} />
+        <JsonLd data={websiteSchema} />
         {children}
       </body>
     </html>

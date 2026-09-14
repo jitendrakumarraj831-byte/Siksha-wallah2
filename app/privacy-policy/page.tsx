@@ -1,9 +1,13 @@
+import type { Metadata } from 'next';
 import { Header } from '@/components/header';
 import { Footer } from '@/components/footer';
+import { CONTACT, formatPhone } from '@/lib/site';
 
-export const metadata = {
+export const metadata: Metadata = {
   title: 'Privacy Policy',
-  description: 'Privacy Policy for Siksha Wallah - Learn how we protect your personal information.',
+  description:
+    'Privacy Policy for Siksha Wallah. Learn what personal information we collect from students and how we protect it.',
+  alternates: { canonical: '/privacy-policy' },
 };
 
 export default function PrivacyPolicyPage() {
@@ -105,8 +109,8 @@ export default function PrivacyPolicyPage() {
                 If you have questions about this Privacy Policy, please contact us at:
               </p>
               <div className="bg-secondary/50 p-4 rounded-lg space-y-2">
-                <p className="text-foreground"><strong>Email:</strong> info@sikshawalah.com</p>
-                <p className="text-foreground"><strong>Phone:</strong> +91 98765 43210</p>
+                <p className="text-foreground"><strong>Email:</strong> {CONTACT.email}</p>
+                <p className="text-foreground"><strong>Phone:</strong> {formatPhone(CONTACT.phones[0])}</p>
                 <p className="text-foreground"><strong>Address:</strong> 123 Education Complex, New Delhi, India - 110001</p>
               </div>
             </section>
